@@ -1,0 +1,24 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Build output
+out/
+build/
+target/
+bin/
+cmake-build-*/
+*.class
+*.jar
+*.o
+*.obj
+*.exe
+*.out
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
