@@ -1,6 +1,7 @@
 package lab3.stage1;
 
 import lab3.Schedule;
+import lab3.stage1.concurrent.ChunkedRoutesCalculator;
 import lab3.stage1.concurrent.ForkJoinRoutesCalculator;
 import lab3.stage1.consistent.ConsistentRoutesCalculator;
 import lab3.stage1.data.Queries;
@@ -20,14 +21,23 @@ public class RoutesCalculationTest {
     private static final int MAX_TRANSFERS = 2;
     private static final int WARMUP_ROUNDS = 3;
 
-    // Usage: [--consistent | --fork N] [out-file] [comma-separated query numbers]
+    // Usage: [--consistent | --fork N | --chunked N [--chunk K, 0 = even split]] [--stats] [out-file] [comma-separated query numbers]
     static void main(String[] rawArgs) throws IOException {
         int threads = 0; // 0 = consistent
+        boolean chunked = false;
+        boolean stats = false;
+        int chunk = 16;
         var positional = new ArrayList<String>();
         for (int i = 0; i < rawArgs.length; i++) {
             switch (rawArgs[i]) {
                 case "--consistent" -> threads = 0;
                 case "--fork" -> threads = Integer.parseInt(rawArgs[++i]);
+                case "--chunked" -> {
+                    chunked = true;
+                    threads = Integer.parseInt(rawArgs[++i]);
+                }
+                case "--stats" -> stats = true;
+                case "--chunk" -> chunk = Integer.parseInt(rawArgs[++i]);
                 default -> positional.add(rawArgs[i]);
             }
         }
@@ -44,10 +54,17 @@ public class RoutesCalculationTest {
         var indexedSchedule = new IndexedSchedule(schedule);
         System.err.printf("index built in %.3fs\n", (System.nanoTime() - t0) / 1_000_000_000d);
 
-        RoutesCalculator calculator = threads == 0
-                ? new ConsistentRoutesCalculator(indexedSchedule)
-                : new ForkJoinRoutesCalculator(indexedSchedule, threads);
-        System.err.println("calculator: " + (threads == 0 ? "consistent" : "fork, " + threads + " threads"));
+        RoutesCalculator calculator;
+        if (threads == 0) {
+            calculator = new ConsistentRoutesCalculator(indexedSchedule);
+            System.err.println("calculator: consistent");
+        } else if (chunked) {
+            calculator = new ChunkedRoutesCalculator(indexedSchedule, threads, chunk);
+            System.err.println("calculator: chunked, " + threads + " threads, chunk " + chunk);
+        } else {
+            calculator = new ForkJoinRoutesCalculator(indexedSchedule, threads);
+            System.err.println("calculator: fork, " + threads + " threads");
+        }
         var queries = new Queries(data.resolve("queries.txt").toString());
 
         long tw = System.nanoTime();
@@ -60,8 +77,9 @@ public class RoutesCalculationTest {
         System.err.printf("warmup: %d rounds in %.3fs (checksum %d)\n",
                 WARMUP_ROUNDS, (System.nanoTime() - tw) / 1_000_000_000d, checksum);
 
-        if (calculator instanceof ForkJoinRoutesCalculator fj) {
-            fj.resetWorkStats();
+        if (stats && calculator instanceof WorkStats ws) {
+            ws.resetWorkStats();
+            ws.setTrackWork(true);
         }
         long t1 = System.nanoTime();
         for (var q : queries) {
@@ -87,7 +105,7 @@ public class RoutesCalculationTest {
             out.close();
         }
 
-        if (calculator instanceof ForkJoinRoutesCalculator fj) {
+        if (stats && calculator instanceof WorkStats fj) {
             System.out.println("work per thread, ms:");
             fj.workPerThread().forEach((thread, nanos) ->
                     System.out.printf("  %s %.1f%n", thread, nanos / 1_000_000d));

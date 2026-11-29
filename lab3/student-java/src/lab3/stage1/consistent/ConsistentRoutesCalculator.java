@@ -35,7 +35,7 @@ public class ConsistentRoutesCalculator implements RoutesCalculator {
         return options;
     }
 
-    private void findCheapestRecursively(
+    public void findCheapestRecursively(
             TransferQuery query,
             FlightsPath path,
             FPOptions options,
