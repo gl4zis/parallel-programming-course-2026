@@ -3,7 +3,12 @@ package lab3.stage1.consistent;
 import lab3.Flight;
 import lab3.stage1.IndexedSchedule;
 import lab3.stage1.RoutesCalculator;
-import lab3.stage1.data.*;
+import lab3.stage1.data.FlightsPath;
+import lab3.stage1.data.Queries;
+import lab3.stage1.data.TransferQuery;
+import lab3.stage1.data.TransfersConfig;
+import lab3.stage1.data.options.FPOptions;
+import lab3.stage1.data.options.FlightsPathOptions;
 
 import java.util.List;
 
@@ -17,7 +22,7 @@ public class ConsistentRoutesCalculator implements RoutesCalculator {
     }
 
     @Override
-    public FlightsPathOptions findCheapest(Queries.Query query, int topN, int maxTransfers) {
+    public FPOptions findCheapest(Queries.Query query, int topN, int maxTransfers) {
         var options = new FlightsPathOptions(topN);
 
         findCheapestRecursively(
@@ -33,7 +38,7 @@ public class ConsistentRoutesCalculator implements RoutesCalculator {
     private void findCheapestRecursively(
             TransferQuery query,
             FlightsPath path,
-            FlightsPathOptions options,
+            FPOptions options,
             TransfersConfig transfers
     ) {
         if (!transfers.isValid()) {
@@ -71,7 +76,7 @@ public class ConsistentRoutesCalculator implements RoutesCalculator {
         }
     }
 
-    private void addLastFlights(TransferQuery query, FlightsPath path, FlightsPathOptions options) {
+    private void addLastFlights(TransferQuery query, FlightsPath path, FPOptions options) {
         var count = schedule.countByRouteAndBetweenMinutes(
                 query.from(),
                 query.endpoint(),

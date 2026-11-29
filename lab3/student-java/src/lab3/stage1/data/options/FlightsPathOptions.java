@@ -1,11 +1,12 @@
-package lab3.stage1.data;
+package lab3.stage1.data.options;
+
+import lab3.stage1.data.FlightsPath;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** Top-N cheapest paths plus the count of all found paths (count is added separately, see {@link #addCount}). */
-public class FlightsPathOptions {
+public class FlightsPathOptions implements FPOptions {
 
     private final int capacity;
     private final TreeSet<FlightsPath> options = new TreeSet<>();
@@ -16,10 +17,12 @@ public class FlightsPathOptions {
         this.capacity = capacity;
     }
 
+    @Override
     public boolean mayAccept(int price) {
         return price <= worstPrice;
     }
 
+    @Override
     public void add(FlightsPath path) {
         if (options.size() == capacity && path.compareTo(options.last()) > 0) {
             return;
@@ -33,14 +36,17 @@ public class FlightsPathOptions {
         }
     }
 
+    @Override
     public void addCount(long n) {
         count += n;
     }
 
+    @Override
     public List<FlightsPath> getTop() {
         return new ArrayList<>(options);
     }
 
+    @Override
     public long count() {
         return count;
     }
