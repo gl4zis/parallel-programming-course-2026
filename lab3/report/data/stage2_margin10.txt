@@ -1,0 +1,38 @@
+impl lab3.stage2.BlockingAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {pool=100}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    219.5    296.0    323.7   0.40    22.20     98.93      0        0      0      37.4      118       0   HOLDS
+     30     600    220.5    297.7    311.1   0.50    19.67     98.88      1        0      0      37.4      118       0   fails
+     35     700    291.5    308.4    416.5   2.71    53.29     95.05      0        0      0      37.5      118       0   fails
+     40     800    295.1    308.4    318.4   4.88    97.63     77.96      1        0      0      37.4      118       0   fails
+first problems:
+  rate 30: search 1031: route 11: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 40: search 2860: route 15: UNPRICED, but the answers show NO_SEATS
+impl lab3.stage2.BlockingAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {pool=200}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    228.5    296.5    306.6   0.80    23.80     98.88      0        0      0      37.4      218       0   HOLDS
+     35     700    215.0    300.5    314.9   1.14    20.86     98.91      0        0      0      37.6      218       0   fails
+     50    1000    221.5    297.6    342.2   0.40    21.70     98.80      0        0      0      37.2      218       0   HOLDS
+     60    1200    219.5    295.1    310.9   0.17    20.42     98.89      0        0      0      37.2      218       0   HOLDS
+     65    1300    220.7    295.1    303.7   0.08    22.00     98.85      0        0      0      37.4      218       0   HOLDS
+     70    1400    275.6    298.2    325.5   0.93    42.43     97.83      0        0      0      37.5      218       0   fails
+     75    1500    294.0    297.5    322.5   0.53    90.67     89.85      2        0      0      37.4      218       0   fails
+     80    1600    294.7    295.2    298.2   0.00    99.25     79.69      0        0      0      37.6      218       0   fails
+first problems:
+  rate 75: search 9203: route 11: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 75: search 9408: route 3: UNPRICED, but the mock had answered OK for every flight before the answer
+impl lab3.stage2.FutureAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    222.6    296.7    307.6   0.60    23.00     98.80      0        0      0      37.4       18       0   HOLDS
+     50    1000    217.9    292.1    310.0   0.20    22.00     98.86      0        0      0      37.6       18       0   HOLDS
+    100    2000    217.6    290.3    291.4   0.00    21.55     98.84      0        0      0      37.4       18       0   HOLDS
+    200    4000    215.3    290.3    291.2   0.00    21.58     98.84      0        0      0      37.4       18       0   HOLDS
+    300    6000    241.1    290.8    356.1   0.23    27.68     98.62      0        0      0      37.4       18       0   HOLDS
+    325    6500    277.4    292.0    311.1   0.18    42.71     97.71      0        0      0      37.4       18       0   fails
+    350    7000    290.0    292.4    349.4   0.29    50.47     97.36      0        0      0      37.3       18       0   fails
+    375    7500    290.0    291.6    350.1   0.27    59.93     96.66      0        0      0      37.4       18       0   fails
+    400    8000    290.1    292.4    355.0   0.29    68.51     95.86      4        0      0      37.4       18       0   fails
+first problems:
+  rate 400: search 45622: route 5: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 400: search 45623: route 10: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 400: search 45632: route 8: UNPRICED, but the answers show NO_SEATS
+  rate 400: search 45655: route 19: UNPRICED, but the answers show NO_SEATS

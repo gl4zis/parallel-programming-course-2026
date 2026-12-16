@@ -1,0 +1,17 @@
+version,thread,work_ms
+fork,1,114.1
+fork,2,106.9
+fork,3,96.2
+fork,4,118.2
+fork,5,101.2
+fork,6,105.7
+fork,7,120.4
+fork,8,107.8
+chunk2,1,68.3
+chunk2,2,68.5
+chunk2,3,72.6
+chunk2,4,78.6
+chunk2,5,82.5
+chunk2,6,78.3
+chunk2,7,62.4
+chunk2,8,65.6

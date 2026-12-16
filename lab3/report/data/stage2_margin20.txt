@@ -1,0 +1,50 @@
+impl lab3.stage2.BlockingAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {margin=20, pool=100}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    218.5    285.3    293.4   0.00    25.40     98.71      0        0      0      37.4      118       0   HOLDS
+     30     600    223.7    290.6    310.8   0.50    21.50     98.88      2        0      0      37.4      118       0   fails
+     35     700    281.6    298.5    310.2   0.86    53.43     96.83      2        0      0      37.5      118       0   fails
+     40     800    285.1    285.8    297.0   0.00    97.00     80.32      0        0      0      37.4      118       0   fails
+first problems:
+  rate 30: search 1201: route 12: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 30: search 1203: route 5: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 35: search 1822: route 1: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 35: search 1823: route 11: UNPRICED, but the mock had answered OK for every flight before the answer
+impl lab3.stage2.BlockingAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {margin=20, pool=200}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    220.9    285.3    296.4   0.00    21.20     98.86      0        0      0      37.4      218       0   HOLDS
+     35     700    216.8    293.6    315.8   0.86    24.86     98.66      0        0      0      37.6      218       0   HOLDS
+     50    1000    223.7    285.2    308.0   0.10    25.30     98.79      0        0      0      37.2      218       0   HOLDS
+     60    1200    221.1    285.1    285.3   0.00    24.42     98.80      0        0      0      37.2      218       0   HOLDS
+     65    1300    223.9    285.1    316.7   0.08    25.08     98.74      0        0      0      37.4      218       0   HOLDS
+     70    1400    262.1    285.1    322.8   0.14    40.71     98.02      0        0      0      37.5      218       0   HOLDS
+     75    1500    283.4    285.1    288.1   0.00    89.00     90.38      0        0      0      37.4      218       0   fails
+     80    1600    284.8    288.3    369.5   0.44    99.25     79.12      6        0      0      37.6      218       0   fails
+first problems:
+  rate 80: search 10729: route 3: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 80: search 10726: route 13: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 80: search 10727: route 4: UNPRICED, but the answers show NO_SEATS
+  rate 80: search 10730: route 26: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 80: search 10731: route 15: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 80: search 11412: route 11: UNPRICED, but the mock had answered OK for every flight before the answer
+impl lab3.stage2.FutureAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {margin=20}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+     25     500    218.5    286.1    329.1   0.40    24.60     98.67      1        0      0      37.4       18       0   fails
+     50    1000    220.4    282.9    301.4   0.10    24.10     98.71      0        0      0      37.6       18       0   HOLDS
+    100    2000    214.4    280.5    319.9   0.10    24.10     98.80      0        0      0      37.3       18       0   HOLDS
+    200    4000    217.9    280.6    287.6   0.00    23.33     98.77      0        0      0      37.4       18       0   HOLDS
+    300    6000    251.2    351.0    431.0   1.57    35.83     97.23     13        0      0      37.4       18       0   fails
+    325    6500    263.7    280.6    291.2   0.00    40.58     97.99      0        0      0      37.4       18       0   fails
+    350    7000    280.0    281.0    363.1   0.33    53.30     97.21      4        0      0      37.3       18       0   fails
+    375    7500    280.1    281.4    286.3   0.00    62.04     96.53      0        0      0      37.4       18       0   fails
+    400    8000    280.1    282.5    365.3   0.33    70.11     95.62      2        0      0      37.4       18       0   fails
+first problems:
+  rate 25: search 518: route 19: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12483: route 15: UNPRICED, but the answers show NO_SEATS
+  rate 300: search 12484: route 19: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12485: route 1: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12493: route 12: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12499: route 15: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12504: route 5: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12507: route 4: UNPRICED, but the answers show NO_SEATS
+  rate 300: search 12509: route 2: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 300: search 12511: route 2: UNPRICED, but the mock had answered OK for every flight before the answer
