@@ -1,0 +1,19 @@
+impl lab3.stage2.BlockingAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {margin=10, pool=1000}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+    300    6000    243.0    295.1    304.9   0.07    26.30     98.67      0        0      0      37.4     1018       0   HOLDS
+    325    6500    291.3    304.0    372.4   1.54    60.58     96.20     20        0      0      37.3     1018       0   fails
+first problems:
+  rate 325: search 9313: route 0: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9318: route 16: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9328: route 1: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9349: route 3: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9360: route 5: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9523: route 5: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9528: route 24: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9540: route 3: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9571: route 8: UNPRICED, but the mock had answered OK for every flight before the answer
+  rate 325: search 9572: route 0: UNPRICED, but the mock had answered OK for every flight before the answer
+impl lab3.stage2.FutureAggregator, 5000 search templates, deadline 300 ms, 20 s + 5 s warm-up per rate, options {margin=10}
+   rate       n    p50ms    p99ms    maxms  late% partial% answered%  wrong  orphans  LIMIT  req/srch  threads   rssMB
+    300    6000    240.3    290.4    296.0   0.00    26.55     98.64      0        0      0      37.4       18       0   HOLDS
+    325    6500    274.6    290.7    300.7   0.02    40.08     98.01      0        0      0      37.3       18       0   HOLDS

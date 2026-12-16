@@ -1,0 +1,91 @@
+--- base/src/lab3/AirlineClient.java
++++ diag/src/lab3/AirlineClient.java
+@@ -70,0 +71,2 @@
++        long searchId;
++        PriceKey key;
+@@ -79,0 +82 @@
++            long at = System.nanoTime();
+@@ -80,0 +84 @@
++            Stage2Probe.cancelled.put(searchId + "/" + key, new Stage2Probe.Cancel(conn, reqId, at));
+@@ -106,0 +111,2 @@
++            c.key = k;
++            c.searchId = searchId;
+@@ -130,0 +137,2 @@
++                    if (c == null && line.startsWith("OK", sp + 1))
++                        Stage2Probe.discarded.put(new Stage2Probe.Id(this, id), System.nanoTime());
+--- base/src/lab3/stage2/BlockingAggregator.java
++++ diag/src/lab3/stage2/BlockingAggregator.java
+@@ -29 +29,5 @@
+-            pool.execute(() -> state.fetch(key));
++            long queued = System.nanoTime();
++            pool.execute(() -> {
++                Stage2Probe.started(search.id(), System.nanoTime() - queued);
++                state.fetch(key);
++            });
+--- base/tools/Stage2Probe.java
++++ diag/tools/Stage2Probe.java
+@@ -6,0 +7 @@
++import java.util.concurrent.atomic.LongAdder;
+@@ -19 +20,13 @@
+-    private record Sample(Search search, CompletableFuture<Harness.Control.Done> done) {}
++    record Id(Object connection, long request) {}
++    record Cancel(Object connection, long request, long at) {}
++    static final Map<Id, Long> discarded = new ConcurrentHashMap<>();
++    static final Map<String, Cancel> cancelled = new ConcurrentHashMap<>();
++    static final LongAdder waitNs = new LongAdder();
++    static final LongAdder tasks = new LongAdder();
++    static int warmupSearches;
++    public static void started(long id, long wait) {
++        if (id > warmupSearches) {
++            waitNs.add(wait);
++            tasks.increment();
++        }
++    }
+@@ -20,0 +34,2 @@
++    record Sample(Search search, Answer answer, long finished, CompletableFuture<Harness.Control.Done> done) {}
++
+@@ -40 +55,6 @@
+-        var samples = new ArrayList<Sample>();
++        warmupSearches = WARMUP * rate;
++        waitNs.reset();
++        tasks.reset();
++        cancelled.clear();
++        discarded.clear();
++        var samples = new ArrayList<CompletableFuture<Sample>>();
+@@ -54,2 +74,3 @@
+-                var done = agg.search(search).thenCompose(answer -> h.control.done(id));
+-                if (i >= WARMUP * rate) samples.add(new Sample(search, done));
++                var done = agg.search(search).thenApply(answer ->
++                        new Sample(search, answer, System.nanoTime(), h.control.done(id)));
++                if (i >= WARMUP * rate) samples.add(done);
+@@ -63,2 +84,25 @@
+-        for (var sample : samples) {
+-            var ok = sample.done.get(10, SECONDS).answeredAgeMs();
++        int wrong = 0;
++        for (var result : samples) {
++            var sample = result.get(10, SECONDS);
++            var done = sample.done.get(10, SECONDS);
++            var ok = done.answeredAgeMs();
++            var problem = Harness.check(sample.search, sample.answer, done);
++            if (problem != null) {
++                wrong++;
++                var s = sample.search;
++                long start = s.deadlineNanos() - Harness.DEADLINE_NS;
++                System.out.printf(Locale.ROOT, "error pool=%s rate=%d search=%d answerMs=%.3f %s%n",
++                        pool, rate, s.id(), (sample.finished - start) / 1e6, problem);
++                if (problem.startsWith("route ")) {
++                    int route = Integer.parseInt(problem.substring(6, problem.indexOf(':')));
++                    for (var flight : s.routes().get(route).flights()) {
++                        String key = flight.priceKey().toString();
++                        var c = cancelled.get(s.id() + "/" + key);
++                        if (c == null) continue;
++                        var read = discarded.get(new Id(c.connection, c.request));
++                        System.out.printf(Locale.ROOT, "  key=%s req=%d ageAtDoneMs=%s cancelMs=%.3f discardedOkMs=%s%n",
++                                key, c.request, ok.get(key), (c.at - start) / 1e6,
++                                read == null ? "unknown" : String.format(Locale.ROOT, "%.3f", (read - start) / 1e6));
++                    }
++                }
++            }
+@@ -70,0 +115,2 @@
++        System.out.printf(Locale.ROOT, "diagnostic pool=%s rate=%d wrong=%d tasks=%d meanQueueMs=%.3f%n",
++                pool, rate, wrong, tasks.sum(), waitNs.sum() / 1e6 / Math.max(1, tasks.sum()));

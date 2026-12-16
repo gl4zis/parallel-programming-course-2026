@@ -1,0 +1,89 @@
+Этап 2. Условия и воспроизведение
+
+Apple M1 Pro, macOS arm64, OpenJDK 25 (javac --release 21).
+Версия исходников 69994d69762417bbd8e2f92a01cf4cdce2e9709d.
+Python 3.12.0, matplotlib 3.8.3. Все команды выполняются из lab3.
+Данные и параметры авиакомпаний общие. Задержки и ERR выбирает
+ThreadLocalRandom в моке, фиксированного seed нет.
+
+Основная серия
+  В отдельном терминале запустить bash student-java/run-mock.sh --port 17700
+  После сборки bash student-java/build.sh выполнить по очереди
+
+  bash student-java/run.sh --port 17700 --impl lab3.stage2.BlockingAggregator --opt pool=100 --opt margin=10 --sweep 25,30,35,40
+  bash student-java/run.sh --port 17700 --impl lab3.stage2.BlockingAggregator --opt pool=200 --opt margin=10 --sweep 25,35,50,60,65,70,75,80
+  bash student-java/run.sh --port 17700 --impl lab3.stage2.BlockingAggregator --opt pool=1000 --opt margin=10 --sweep 25,50,100,200,250,275,300,325,350,375,400
+  bash student-java/run.sh --port 17700 --impl lab3.stage2.FutureAggregator --opt margin=10 --sweep 25,50,100,200,250,275,300,325,350,375,400
+
+  Объединённый stdout сохранён в report/data/stage2_run.txt.
+  python3 report/data/plot_stage2.py пересоздаёт CSV и три PNG из этого журнала.
+  Для контроля каждую команду повторили с --rate 25 вместо --sweep (stage2_rate25.txt).
+
+  После диагностики для проверки всплеска p99 запуски пула 1000 и Future
+  повторили с --sweep 300,325 (stage2_retest.txt). Стенд начинает нумерацию
+  поисков заново, поэтому порядок шаблонов отличается от полной серии.
+
+Как читать результаты
+  Участвуют все 34 точки основной серии. В каждой точке один прогон после 5 с
+  прогрева, длительность измерения 20 с. Крестики учитывают все условия HOLDS.
+  Стенд округляет доли после проверки и печатает не более 10 примеров ошибок
+  на запуск. Суммы wrong берутся из счётчиков. Точки после первого fails нужны,
+  чтобы отличить разовый сбой от нехватки ответов. Линии соединяют наблюдения.
+  Предел между соседними частотами не интерполирован. Интервалы погрешности
+  по одному прогону не оценивались. Для проверки разброса сохранена предыдущая
+  серия stage2_previous.csv с теми же частотами и запасом. Серии не усреднялись.
+  Сравнение по закону Литтла предполагает постоянное среднее время обслуживания
+  и тот же состав поисков. Ожидание разрешения перевозчика занимает поток,
+  но не входит в число запросов, которые уже обрабатывает мок.
+
+Дополнительная диагностика
+  Инструментирование применено только к временным копиям. Оригинальные Harness
+  и мок не менялись. В каждом замере 5 с прогрева и 15 с наблюдения.
+  Частоты подобраны вокруг границ по answered и при перегрузке.
+
+  T=$(mktemp -d)
+  mkdir -p "$T/src/lab3/stage2" "$T/tools"
+  cp student-java/src/lab3/AirlineClient.java "$T/src/lab3/"
+  cp student-java/src/lab3/stage2/BlockingAggregator.java "$T/src/lab3/stage2/"
+  cp student-java/tools/Stage2Probe.java "$T/tools/"
+  patch -s -d "$T" -p1 < report/data/stage2_trace.patch
+  javac --release 21 -cp student-java/out -d "$T/out" "$T/tools/Stage2Probe.java" "$T/src/lab3/AirlineClient.java" "$T/src/lab3/stage2/BlockingAggregator.java"
+  cd student-java
+  java -Xmx2g -cp "$T/out:out" lab3.Stage2Probe 17700 100 10 25 35 40
+  java -Xmx2g -cp "$T/out:out" lab3.Stage2Probe 17700 200 10 25 70 75
+  java -Xmx2g -cp "$T/out:out" lab3.Stage2Probe 17700 1000 10 25 300 325 350 400
+  java -Xmx2g -cp "$T/out:out" lab3.Stage2Probe 17700 future 10 300 325 350 400
+
+  В stage2_diagnostics.txt meanInFlight — среднее по срезам STATS каждые 97 мс.
+  meanQueueMs — время от постановки задачи в пул до начала её выполнения,
+  усреднённое по задачам после прогрева. Для future этот показатель неприменим.
+  keys — число уникальных ключей с учётом номера поиска. missing — сколько из них
+  не имели OK на моке к DONE. Доля пропусков FR и LO равна сумме их missing,
+  делённой на сумму missing по всем перевозчикам при данной частоте.
+  В строках error значения cancelMs, discardedOkMs и answerMs отсчитываются
+  от планового старта поиска на клиенте. ageAtDoneMs измерен моком от записи
+  готовности OK до приёма DONE. Это время нельзя вычитать из часов клиента.
+  Инструментирование может влиять на задержки. Для HOLDS используется только Harness.
+
+Время запусков (Europe/Warsaw)
+  stage2_run.txt           2026-12-16 17:50:29 — 18:05:37
+  stage2_rate25.txt        2026-12-16 18:05:44 — 18:07:30
+  stage2_diagnostics.txt   2026-12-16 18:07:37 — 18:12:43
+  stage2_retest.txt        2026-12-16 18:12:52 — 18:14:37
+
+SHA-256 входных данных, диагностического кода и файлов отчёта
+8f6c8124e29db66c7ade1d644f967b271ccc8e4528c11ab8c7f0870486cb26c0  data/airlines.conf
+cbaa7fb83d9a4bf3e34b2a988a0efd6d4e13be2add1c5487fa2172fc3369a1df  data/searches.txt
+c0523277c3f260f3482c2947cd3e08f882904186cc79d3a20e6194a5d2e0da7d  data/schedule.bin
+ca0483fa7d8e7453720fe653a53b5c94ccc6d4ae36b1798f52215c8ba27cb3a0  student-java/tools/Stage2Probe.java
+53e3ef47a4e122d186ac977ced86096dff494144f8dc196a776807b19c101184  report/data/stage2_trace.patch
+55877f4953873c0b2b58db685817884c8c25c90264c137d483d1c34fc6ba769f  report/data/stage2_run.txt
+5a04df6e5b66c372b5e2289bf841972f30eb05e76b924f0aaae8cc04635db472  report/data/stage2_rate25.txt
+513a6c9d478db27b6eee656128fe5d53f505a177a4084111829a72137213bbc0  report/data/stage2_diagnostics.txt
+e6a83a1789a58e1a0dfe835c356e9698618528681b0210728ad24d74511ecc03  report/data/stage2_retest.txt
+412d681824ccbac06e1dc1ecac6417b4c99041552613d299b7b0adbba8c1caae  report/data/stage2_previous.csv
+d53431c652ed427cbf750404ea3f628f3d7d5b1c215b48ac5242a7cf83c0cf3b  report/data/plot_stage2.py
+6b3c6799b308903bbd6941a90e1f6a5be1d02dfc0d6e280e93ea767330d48b85  report/data/stage2_sweep.csv
+fae3e94d0c502400de79960b29bd8460f75d5098b4b3bb00eb82c26dd3095f8e  report/data/stage2_p99.png
+6de2d74e7315e4347477f0ae23b12281bac98828458317c997c03b57fe99f8d8  report/data/stage2_answered.png
+047efb00918cdb14ef20491c4b904760167c131a3be6cc18f2ff6112d4047a54  report/data/stage2_pool.png

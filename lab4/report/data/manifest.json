@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-12-16T08:49:32.464426+00:00",
+  "base_commit": "69994d69762417bbd8e2f92a01cf4cdce2e9709d",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.0",
+  "java": "openjdk version \"25\" 2025-09-16\nOpenJDK Runtime Environment (build 25+36-3489)\nOpenJDK 64-Bit Server VM (build 25+36-3489, mixed mode, sharing)",
+  "seed": 404,
+  "map_workers": 4,
+  "repeats_levels_1_2": 5,
+  "sha256": {
+    "harness.py": "b6494e768dc83ecd7cfc2bbacbaf03358b27ef254dca10ca2a48b9b9c86b3963",
+    "student-java/build.sh": "e83db888f41013e2401cee1f9f67ecd5b205710abbd73c07e1daebc49d3366f5",
+    "student-java/src/Broker.java": "a263e24e87c6faa8cabe7b6ae335dd2f3f0dde7f2f52ee6db2c9ce3b38ab3cff",
+    "student-java/src/Main.java": "6e855d40f6fecd963196da17c9313eda50c4f6f520407f8da4e0eb2aa40ff971",
+    "student-java/src/StudentWorker.java": "5db8e6c27e44a0fd8997edefede97fb479f64ca1f467f4afb53286e7b3c9c250",
+    "report/measure.py": "fe2eb3f306968c21c06873efac7815f08ef3d9715e4d164e4c949e8d05c0e529",
+    "report/data/runs.csv": "f90cfd7ec3a94dff7922ddd3e4f949b31544cf360a9be6d125b3335030d50d99"
+  }
+}
